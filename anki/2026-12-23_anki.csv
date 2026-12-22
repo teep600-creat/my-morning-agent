@@ -1,0 +1,13 @@
+﻿Front,Back
+"Existing detection algorithms often face challenges such as diverse defect types, significant size differences, and complex {{c1::background interference}}.","中文翻译：现有的检测算法常常面临诸如缺陷类型多样、尺寸差异显著以及复杂背景干扰等挑战。
+关键词释义：background interference (背景干扰) - 指图像中非目标区域的纹理、光影等对目标检测造成负面影响的视觉噪声。"
+This paper proposes a steel surface defect detection algorithm CFL-YOLO (Convolution Focused Light...).,"中文翻译：本文提出了一种名为 CFL-YOLO（卷积聚焦轻量级...）的钢材表面缺陷检测算法。
+关键词释义：proposes (提出) - 学术论文中常用动词，表示作者提出了新的方法、模型或理论。"
+Accurate and efficient identification of pavement defects is crucial for reducing traffic accident rates and ensuring the safety of road users’ lives and {{c1::property}}.,"中文翻译：准确高效地识别路面缺陷对于降低交通事故率以及保障道路使用者的人身和财产安全至关重要。
+关键词释义：property (财产) - 在此语境下指物质资产，与 lives (生命) 并列，构成“生命财产安全”的固定搭配。"
+"To effectively address the multiscale issue in pavement defect detection and significantly improve the detection accuracy, this study takes the YOLOv8 model as the {{c1::basic framework}}.","中文翻译：为了有效解决路面缺陷检测中的多尺度问题并显著提高检测精度，本研究以 YOLOv8 模型作为基本框架。
+关键词释义：basic framework (基本框架) - 指研究或系统的基础结构，表示该模型是后续改进的基础。"
+"Accurate pixel-level detection of pavement distresses is essential for automated pavement inspection, yet it remains {{c1::difficult}} in real asphalt scenes.","中文翻译：路面病害的准确像素级检测对于自动化路面检查至关重要，但在真实的沥青场景中仍然很困难。
+关键词释义：difficult (困难的) - 形容词，常用于描述技术挑战的当前状态，暗示仍有待解决的问题。"
+Regular inspections are essential for maintaining tunnels to ensure {{c1::operational efficiency}} and public safety.,"中文翻译：定期检查对于维护隧道以确保运行效率和公共安全至关重要。
+关键词释义：operational efficiency (运行效率) - 工业工程术语，指系统在运行过程中的有效性和产出比率。"
