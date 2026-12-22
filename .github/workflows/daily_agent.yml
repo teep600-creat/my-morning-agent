@@ -1,0 +1,35 @@
+name: Daily Scholar & Anki Agent
+
+on:
+  schedule:
+    # UTC 23:30 = 北京时间每天早上 07:30 自动跑一次
+    - cron: "30 23 * * *"
+  workflow_dispatch: # 允许你在网页上随时点按钮手动测试
+
+permissions:
+  contents: write
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Python 环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 运行科研与英语 Agent
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python agent.py
+
+      - name: 保存结果回仓库
+        run: |
+          git config user.name "morning-agent[bot]"
+          git config user.email "morning-agent[bot]@users.noreply.github.com"
+          git add data/ reports/ anki/
+          git diff --staged --quiet || git commit -m "chore: 生成每日科研晨报与 Anki 词卡"
+          git push
