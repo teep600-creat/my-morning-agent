@@ -11,49 +11,101 @@ from pathlib import Path
 
 GROQ_API_KEY = os.environ["GROQ_API_KEY"]
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-# 优先用中文科研总结表现稳的 Qwen，失败时自动回退到 GPT-OSS-120B
 MODELS = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"]
-
-# 结合你的科研方向：三维公差分析、工业视觉缺陷检测、喷涂机器人
-ARXIV_QUERY = (
-    'all:"tolerance analysis" OR all:"surface defect detection" '
-    'OR all:"spraying robot" OR all:"Jacobian" AND all:"assembly"'
-)
 
 DATA_DIR = Path("data")
 REPORT_DIR = Path("reports")
 ANKI_DIR = Path("anki")
 SEEN_FILE = DATA_DIR / "seen_ids.json"
+HEADERS = {"User-Agent": "MorningAgent/1.0 (mailto:morning-agent@example.com)"}
 
 
-def fetch_arxiv(max_results: int = 12) -> list[dict]:
+def clean_html(text: str) -> str:
+    return " ".join(re.sub(r"<[^>]+>", " ", text or "").split())
+
+
+def fetch_crossref(max_results: int = 12) -> list[dict]:
     params = urllib.parse.urlencode({
-        "search_query": ARXIV_QUERY,
-        "sortBy": "submittedDate",
-        "sortOrder": "descending",
-        "max_results": max_results,
+        "query": "3D tolerance analysis OR Jacobian torsor OR surface defect detection OR spraying robot",
+        "filter": "has-abstract:true,from-pub-date:2025-01-01",
+        "sort": "published",
+        "order": "desc",
+        "rows": max_results,
     })
-    req = urllib.request.Request(
-        f"https://export.arxiv.org/api/query?{params}",
-        headers={"User-Agent": "Mozilla/5.0 (MorningAgent/1.0)"},
-    )
+    req = urllib.request.Request(f"https://api.crossref.org/works?{params}", headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        items = json.loads(resp.read().decode("utf-8"))["message"]["items"]
+
+    papers = []
+    for it in items:
+        doi = it.get("DOI", "")
+        titles = it.get("title") or []
+        abstract = clean_html(it.get("abstract", ""))[:420]
+        if not doi or not titles or not abstract:
+            continue
+        dp = (it.get("published") or it.get("created") or {}).get("date-parts", [[2026]])[0]
+        pub = "-".join(f"{x:02d}" for x in dp[:3])
+        papers.append({
+            "id": f"https://doi.org/{doi}",
+            "title": clean_html(titles[0]),
+            "summary": abstract,
+            "published": pub,
+        })
+    return papers
+
+
+def fetch_openalex(max_results: int = 12) -> list[dict]:
+    params = urllib.parse.urlencode({
+        "search": "tolerance analysis OR surface defect detection OR spraying robot",
+        "filter": "has_abstract:true",
+        "sort": "publication_date:desc",
+        "per-page": max_results,
+    })
+    req = urllib.request.Request(f"https://api.openalex.org/works?{params}", headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        results = json.loads(resp.read().decode("utf-8")).get("results", [])
+
+    papers = []
+    for w in results:
+        inv = w.get("abstract_inverted_index") or {}
+        words = sorted((pos, word) for word, positions in inv.items() for pos in positions)
+        abstract = " ".join(word for _, word in words)[:420]
+        if not w.get("title") or not abstract:
+            continue
+        papers.append({
+            "id": w.get("doi") or w.get("id", ""),
+            "title": clean_html(w["title"]),
+            "summary": abstract,
+            "published": w.get("publication_date", ""),
+        })
+    return papers
+
+
+def fetch_arxiv_rss(max_results: int = 12) -> list[dict]:
+    req = urllib.request.Request("https://rss.arxiv.org/rss/cs.RO+cs.CV", headers=HEADERS)
     with urllib.request.urlopen(req, timeout=30) as resp:
         root = ET.fromstring(resp.read())
 
-    ns = {"a": "http://www.w3.org/2005/Atom"}
     papers = []
-    for entry in root.findall("a:entry", ns):
-        arxiv_id = entry.find("a:id", ns).text.strip()
-        title = " ".join(entry.find("a:title", ns).text.split())
-        summary = " ".join(entry.find("a:summary", ns).text.split())[:420]
-        published = entry.find("a:published", ns).text[:10]
-        papers.append({
-            "id": arxiv_id,
-            "title": title,
-            "summary": summary,
-            "published": published,
-        })
+    for item in root.findall("./channel/item")[:max_results]:
+        link = (item.findtext("link") or "").strip()
+        title = clean_html(item.findtext("title") or "")
+        desc = clean_html(item.findtext("description") or "")[:420]
+        if link and title and desc:
+            papers.append({"id": link, "title": title, "summary": desc, "published": "recent"})
     return papers
+
+
+def fetch_papers() -> list[dict]:
+    for name, fn in [("Crossref", fetch_crossref), ("OpenAlex", fetch_openalex), ("arXiv RSS", fetch_arxiv_rss)]:
+        try:
+            papers = fn(12)
+            if papers:
+                print(f"已从 {name} 成功抓取 {len(papers)} 篇论文")
+                return papers
+        except Exception as e:
+            print(f"{name} 抓取失败，自动切换下一个数据源: {e}")
+    raise RuntimeError("所有论文数据源均暂时不可用。")
 
 
 def call_groq(prompt: str) -> dict:
@@ -85,7 +137,6 @@ def call_groq(prompt: str) -> dict:
                 with urllib.request.urlopen(req, timeout=60) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 text = data["choices"][0]["message"]["content"]
-                # 兼容带思考标签的输出，提取 JSON 主体
                 text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
                 match = re.search(r"\{.*\}", text, flags=re.S)
                 if match:
@@ -102,13 +153,12 @@ def main():
     ANKI_DIR.mkdir(exist_ok=True)
 
     seen_ids = set(json.loads(SEEN_FILE.read_text("utf-8"))) if SEEN_FILE.exists() else set()
-    papers = [p for p in fetch_arxiv(12) if p["id"] not in seen_ids][:8]
+    papers = [p for p in fetch_papers() if p["id"] not in seen_ids][:8]
 
     if not papers:
         print("今天没有新的未读论文，跳过本次 API 调用以节省额度。")
         return
 
-    # 打包成单次请求，把 Token 控制在 Groq 8,000 TPM 限额以内
     papers_text = "\n\n".join(
         f"[{i+1}] 标题: {p['title']}\n日期: {p['published']}\n链接: {p['id']}\n摘要: {p['summary']}"
         for i, p in enumerate(papers)
@@ -133,12 +183,10 @@ def main():
     result = call_groq(prompt)
     today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)).strftime("%Y-%m-%d")
 
-    # 1. 保存 Logseq 科研晨报
     report_path = REPORT_DIR / f"{today}.md"
     header = f"# {today} 科研与英语晨报 #科研晨报\n\n"
     report_path.write_text(header + result.get("logseq_markdown", ""), encoding="utf-8")
 
-    # 2. 保存 Anki 完形填空 CSV（可直接导入 Anki 的 Cloze 模板）
     anki_path = ANKI_DIR / f"{today}_anki.csv"
     with anki_path.open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f)
@@ -146,7 +194,6 @@ def main():
         for card in result.get("anki_cards", []):
             writer.writerow([card.get("front", ""), card.get("back", "")])
 
-    # 3. 更新已读缓存，防止下次重复消耗额度
     seen_ids.update(p["id"] for p in papers)
     SEEN_FILE.write_text(json.dumps(sorted(seen_ids), ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"完成！已生成 {report_path} 和 {anki_path}")
