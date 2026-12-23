@@ -1,13 +1,20 @@
 ﻿Front,Back
-A parametric {{c1::Jacobian-Torsor}} model is proposed to conduct tolerance analysis of mechanical assembly.,"提出了一种参数化的雅可比-旋量模型来进行机械装配的公差分析。
-(Jacobian-Torsor: 雅可比-旋量，一种基于线性代数的小位移误差传播模型)"
-The purpose of this paper is to {{c1::redesign}} both dimensional and geometric tolerances of mechanical assemblies at a lower cost and with higher reliability.,"本文的目的是以较低的成本和更高的可靠性重新设计机械装配体的尺寸公差和形位公差。
-(Redesign: 重新设计，工程优化中常用词)"
-This method {{c1::relies on}} a small displacement torsor to simulate the machining processes for 3D tolerance transfer.,"该方法依赖于小位移旋量来模拟加工过程以实现三维公差转移。
-(Rely on: 依赖于，基于)"
-"In this method, the machining process is {{c1::regarded as}} a mechanism mainly composed of machine tool, part-holders, and cutting tools.","在该方法中，加工过程被看作主要由机床、夹具和刀具组成的机构。
-(Regard as: 视为，看作，用于方法论建模的描述)"
-Unreasonable tolerance design leads to the performance {{c1::degradation}} of mechanical equipment under complex operating conditions.,"不合理的公差设计会导致机械设备在复杂工况下的性能退化。
-(Degradation: 退化，降级，指性能下降)"
-"Differing from previous studies of fixed process parameters, this research {{c1::determines}} the optimal process settings dynamically.","与以往固定工艺参数的研究不同，本研究动态地确定最佳工艺设置。
-(Determine: 确定，决定；此处指算法求解出具体数值)"
+The {{c1::assembly quality}} of a complex product is the result of the combined effects of multiple manufacturing stages.,"复杂产品的装配质量是多个制造阶段（设计、加工、装配）共同作用的结果。
+*   **assembly quality**: 装配质量
+*   **combined effects**: 共同/综合作用"
+These elements {{c1::generate and transmit}} assembly quality deviations during the assembly process.,"这些元素在装配过程中产生并传输装配质量偏差。
+*   **generate**: 产生
+*   **transmit**: 传输/传递"
+The purpose is to establish an {{c1::assembly accuracy analysis model}} based on Jacobian-Torsor theory.,"目的是建立基于雅可比-小旋量理论的装配精度分析模型。
+*   **establish**: 建立
+*   **accuracy analysis model**: 精度分析模型"
+"Spacecraft deployable arms are {{c1::core components}} of spacecraft, and reducing errors is the main method to improve accuracy.","航天器展开臂是航天器的核心部件，减少误差是提高精度的主要方法。
+*   **core components**: 核心部件/组件
+*   **deployable**: 可展开的"
+A novel mathematical model is proposed to {{c1::present the three-dimensional tolerance}} of a discrete surface.,"提出了一种新的数学模型来表示离散面的三维公差。
+*   **present**: 表示/呈现
+*   **three-dimensional tolerance**: 三维公差"
+Monte Carlo simulation is employed to {{c1::generate random samples}} for the iterative statistical design.,"采用蒙特卡洛模拟生成随机样本，用于迭代统计设计。
+*   **employ**: 使用/采用
+*   **generate random samples**: 生成随机样本
+*   **iterative**: 迭代的"
