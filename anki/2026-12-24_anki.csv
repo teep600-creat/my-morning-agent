@@ -1,0 +1,14 @@
+﻿Front,Back
+The study aims to {{c1::propose}} a novel model that does not rely on complex CAD geometries.,"本研究旨在提出一个不依赖于复杂CAD几何形状的新模型。
+关键词: propose (提出/建议)"
+Geometric errors are {{c1::inherently}} coupled due to the propagation of kinematic chains.,"由于运动链的传播，几何误差本质上是耦合的。
+关键词: inherently (内在的/固有的); coupled (耦合的)"
+We derive the Jacobian matrix to {{c1::map}} local assembly errors to the tool center point.,"我们推导雅可比矩阵以将局部装配误差映射到刀具中心点。
+关键词: map (映射/转换)
+"
+The tolerance graph serves as a {{c1::topological}} representation of the assembly constraints.,"公差图作为装配约束的拓扑表示。
+关键词: topological (拓扑的); representation (表示/表征)"
+This approach allows for the {{c1::quanti93f0ication}} of non-uniform error distribution across the workspace.,"这种方法允许量化工作空间中非均匀的误差分布。
+关键词: quantification (量化/定量化); non-uniform (非均匀的)"
+The validation results demonstrate that the small displacement torsor model provided improved {{c1::predictability}} compared to traditional approaches.,"验证结果表明，与传统方法相比，小位移旋量模型提供了更好的可预测性。
+关键词: predictability (可预测性)"
