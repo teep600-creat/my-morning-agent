@@ -1,0 +1,13 @@
+﻿Front,Back
+The quality of an assembly largely depends on the {{c1::predictive accuracy}} of the deviation model.,"装配质量在很大程度上取决于偏差模型的**预测精度**。
+* predictive accuracy: 预测精度，强调模型对实际结果的预示能力。"
+This limitation fails to {{c1::represent}} the fit of the parts accurately during the process.,"这一局限性无法准确**表征**该过程中零件的配合情况。
+* represent: 描述，表征。在工程论文中常用于表示模型对物理现象的反映程度。"
+The three sub-tasks are automated using a system {{c1::Jacobian-based}} approach.,"使用基于系统**雅比**的方法对三个子任务进行了自动化处理。
+* Jacobian-based: 基于雅可比矩阵的。雅可比矩阵是描述输入空间到输出空间局部线性变换的核心工具。"
+The methodology utilizes linear algebra to efficiently {{c1::evaluate}} perturbed systems.,"该方法利用线性代数高效地**评估**受扰动系统。
+* evaluate: 评估，计算。在此处指通过数学手段求解或分析系统的状态。"
+It identifies optimum tolerances by {{c1::fitting}} a multi-dimensional orthotope inside an ellipsoid.,"通过在高斯椭球内**拟合**多维正交多面体来识别最优公差。
+* fitting: 拟合。在优化语境下，指寻找最佳几何形状或参数以匹配约束条件。"
+We construct rigorous non-perturbative sectorial measures for the spectral {{c1::action}}.,"我们为谱**作用**构造了严格的非微扰扇形测度。
+* action: 作用（原理）。在数学物理中常指作用量（Action），此处虽偏向数学领域，但“construct measures for...”是构建数学模型的标准句式。"
